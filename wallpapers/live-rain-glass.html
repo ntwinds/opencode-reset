@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c1220}canvas{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const cv = document.getElementById("c"), x = cv.getContext("2d");
+  let W, H, drops = [];
+  const N = 220;
+  function resize() {
+    W = cv.width = innerWidth * devicePixelRatio;
+    H = cv.height = innerHeight * devicePixelRatio;
+    drops = Array.from({ length: N }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      len: 8 + Math.random() * 22,
+      v: 4 + Math.random() * 10,
+      w: 0.6 + Math.random() * 1.2,
+    }));
+  }
+  function bg() {
+    const g = x.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#141e30");
+    g.addColorStop(0.5, "#0c1220");
+    g.addColorStop(1, "#1a2744");
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) {
+      const bx = W * (0.1 + i * 0.15);
+      const by = H * 0.2;
+      const br = W * 0.08;
+      const bl = x.createRadialGradient(bx, by, 0, bx, by, br);
+      bl.addColorStop(0, "rgba(100,180,255,0.12)");
+      bl.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = bl;
+      x.fillRect(bx - br, by - br, br * 2, br * 2);
+    }
+  }
+  function draw() {
+    bg();
+    x.strokeStyle = "rgba(160,200,255,0.35)";
+    x.lineCap = "round";
+    for (const d of drops) {
+      x.lineWidth = d.w * devicePixelRatio;
+      x.beginPath();
+      x.moveTo(d.x, d.y);
+      x.lineTo(d.x - 2, d.y + d.len * devicePixelRatio);
+      x.stroke();
+      d.y += d.v * devicePixelRatio;
+      d.x -= 0.4 * devicePixelRatio;
+      if (d.y > H) {
+        d.y = -d.len;
+        d.x = Math.random() * W;
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  addEventListener("resize", resize);
+  resize();
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030712}canvas{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const c = document.getElementById("c"), x = c.getContext("2d");
+  let W, H, t = 0;
+  function resize() {
+    W = c.width = innerWidth * devicePixelRatio;
+    H = c.height = innerHeight * devicePixelRatio;
+  }
+  function band(y, amp, freq, hue, a) {
+    x.beginPath();
+    for (let i = 0; i <= W; i += 8) {
+      const p = (i / W) * Math.PI * 2;
+      const yy = y + Math.sin(p * freq + t) * amp + Math.sin(p * freq * 2.3 - t * 1.4) * (amp * 0.4);
+      if (i === 0) x.moveTo(i, yy); else x.lineTo(i, yy);
+    }
+    x.lineTo(W, H); x.lineTo(0, H); x.closePath();
+    const g = x.createLinearGradient(0, y - amp, 0, H);
+    g.addColorStop(0, `hsla(${hue},90%,60%,${a})`);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g;
+    x.fill();
+  }
+  function draw() {
+    t += 0.008;
+    x.fillStyle = "#030712";
+    x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 120; i++) {
+      const s = (i * 17) % 100 / 100;
+      x.fillStyle = `rgba(255,255,255,${0.15 + s * 0.5})`;
+      const px = ((i * 7919) % W + t * 40 * (s + 0.2)) % W;
+      const py = ((i * 6271) % H);
+      x.fillRect(px, py, 1.5 * devicePixelRatio, 1.5 * devicePixelRatio);
+    }
+    band(H * 0.35, H * 0.08, 3, 150, 0.35);
+    band(H * 0.42, H * 0.1, 2.2, 190, 0.28);
+    band(H * 0.5, H * 0.12, 1.6, 280, 0.22);
+    band(H * 0.58, H * 0.09, 2.8, 320, 0.18);
+    requestAnimationFrame(draw);
+  }
+  addEventListener("resize", resize);
+  resize();
+  draw();
+})();
+</script>
+</body>
+</html>

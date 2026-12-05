@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, height=device-height"/>
+<title>Matrix rain</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #020805; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  const chars = "ｱｲｳｴｵｶｷｸｹｺ0123456789ABCDEF";
+  let w, h, cols, drops, font;
+
+  function resize() {
+    w = canvas.width = Math.floor(innerWidth * devicePixelRatio);
+    h = canvas.height = Math.floor(innerHeight * devicePixelRatio);
+    font = Math.max(12, Math.floor(w / 80));
+    cols = Math.ceil(w / font);
+    drops = Array.from({ length: cols }, () => Math.random() * -80);
+  }
+
+  function frame() {
+    ctx.fillStyle = "rgba(2, 8, 5, 0.12)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.font = `${font}px monospace`;
+    for (let i = 0; i < cols; i++) {
+      const ch = chars[Math.floor(Math.random() * chars.length)];
+      const x = i * font;
+      const y = drops[i] * font;
+      const g = ctx.createLinearGradient(x, y - font * 8, x, y);
+      g.addColorStop(0, "rgba(0,255,120,0)");
+      g.addColorStop(0.5, "rgba(0,255,120,0.85)");
+      g.addColorStop(1, "#ffffff");
+      ctx.fillStyle = g;
+      ctx.fillText(ch, x, y);
+      if (y > h && Math.random() > 0.975) drops[i] = 0;
+      drops[i] += 0.6 + Math.random() * 0.4;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener("resize", resize);
+  resize();
+  frame();
+})();
+</script>
+</body>
+</html>

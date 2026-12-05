@@ -1,0 +1,25 @@
+{
+  "name": "opencode-bypass-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode Desktop — limit reset + wallpaper shortcuts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
+  },
+  "scripts": {
+    "build:gui": "vite build",
+    "build": "npm run build:gui"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.4.3",
+    "effect": "4.1.0",
+    "solid-js": "^1.9.17"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9",
+    "vite-plugin-solid": "^2.11.10"
+  }
+}

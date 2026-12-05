@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+  let W, H, t = 0, img;
+  const SCALE = 0.35;
+  function resize() {
+    W = Math.floor(innerWidth * devicePixelRatio * SCALE);
+    H = Math.floor(innerHeight * devicePixelRatio * SCALE);
+    cv.width = W;
+    cv.height = H;
+    cv.style.width = "100%";
+    cv.style.height = "100%";
+    img = ctx.createImageData(W, H);
+  }
+  function draw() {
+    t += 0.04;
+    const d = img.data;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const nx = x / W - 0.5, ny = y / H - 0.5;
+        const v =
+          Math.sin(nx * 8 + t) +
+          Math.sin(ny * 10 - t * 1.2) +
+          Math.sin((nx + ny) * 12 + t * 0.8) +
+          Math.sin(Math.hypot(nx, ny) * 16 - t * 1.5);
+        const hue = (v * 40 + t * 30) % 360;
+        const i = (y * W + x) * 4;
+        const c = hsl(hue, 85, 45 + v * 8);
+        d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    requestAnimationFrame(draw);
+  }
+  function hsl(h, s, l) {
+    s /= 100; l /= 100;
+    const k = (n) => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
+  }
+  addEventListener("resize", resize);
+  resize();
+  draw();
+})();
+</script>
+</body>
+</html>
